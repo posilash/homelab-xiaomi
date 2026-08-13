@@ -1,0 +1,35 @@
+services:
+  llama-cpp:
+    image: llama.cpp:server-adreno
+    container_name: llama-cpp
+    #ports:
+    #  - "8083:8080"
+    volumes:
+      - ./models:/models
+      - /vendor/lib64:/vendor/lib64:ro
+      #- /system/lib64:/system/lib64:ro
+    network_mode: host
+    devices:
+      - /dev/dri:/dev/dri
+      - /dev/kgsl-3d0:/dev/kgsl-3d0
+    environment:
+      #- GGML_VK_VISIBLE_DEVICES=0
+      #- LD_LIBRARY_PATH=/usr/local/lib:/lib/aarch64-linux-gnu:/usr/lib/aarch64-linux-gnu:/vendor/lib64
+      #- LD_PRELOAD=/vendor/lib64/libOpenCL.so
+      - LLAMA_ARG_MODEL=/models/gemma-4-E2B-it-UD-Q4_K_XL.gguf
+      - LLAMA_ARG_N_GPU_LAYERS=99
+      - LLAMA_ARG_CTX_SIZE=1024
+      - LLAMA_ARG_FLASH_ATTN=on
+      - LLAMA_ARG_CACHE_TYPE_K=q4_0
+      - LLAMA_ARG_CACHE_TYPE_V=q4_0
+      - LLAMA_ARG_HOST=0.0.0.0
+      - LLAMA_ARG_PORT=16400
+      - LLAMA_ARG_NO_WEBUI=1
+      - LLAMA_ARG_TOP_K=64
+      - LLAMA_ARG_N_PARALLEL=1
+      - LLAMA_ARG_THINK_BUDGET=0
+    # Replace 'your-model.gguf' with the filename of your model
+    command: >
+      --temp 1
+      --no-mmap
+      --kv-unified

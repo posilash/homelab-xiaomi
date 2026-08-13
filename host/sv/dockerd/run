@@ -1,0 +1,18 @@
+#!/data/data/com.termux/files/usr/bin/sh
+
+exec su -c "
+sleep 3
+mount -t tmpfs -o mode=755 tmpfs /sys/fs/cgroup
+mkdir -p /sys/fs/cgroup/devices
+mount -t cgroup -o devices cgroup /sys/fs/cgroup/devices
+mkdir -p /data/docker
+if ! mountpoint -q /data/docker; then
+     mount -o loop,noatime /data/docker_storage.img /data/docker
+fi
+# \$PREFIX/var/run is on persistent f2fs, not tmpfs, so runc/containerd state
+# survives reboot and blocks every container restart with 'container with given
+# ID already exists'. Clear it here; nothing is running yet at daemon start.
+rm -rf /data/data/com.termux/files/usr/var/run/docker/runtime-runc/moby/*
+rm -rf /data/data/com.termux/files/usr/var/run/docker/containerd/daemon/io.containerd.runtime.v2.task/moby/*
+PATH=$PATH /data/data/com.termux/files/usr/bin/dockerd 2>&1
+"

@@ -1,0 +1,11 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    network_mode: "host"
+    environment:
+      DOMAIN: "https://${VAULTWARDEN_HOSTNAME}"
+      ROCKET_PORT: 8003
+    volumes:
+      - ./vw-data/:/data/
